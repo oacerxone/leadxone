@@ -27,7 +27,7 @@ If you would rather not run anything yourself, try the hosted version, **[Lead 4
 
 ## Features
 
-| | |
+| Area | What you get |
 |---|---|
 | **CRM** | Contacts, custom fields, segments, lead scoring, deals, tasks, and a timeline for every person |
 | **Email campaigns** | Multi-step sequences that stop when somebody replies, six ready-made drip campaigns, sending hours and daily limits |
