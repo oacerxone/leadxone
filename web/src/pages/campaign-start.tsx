@@ -1,0 +1,35 @@
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
+import clsx from 'clsx';
+import { api, useAct, useApp, useDebounced, useRefs, useW, type Row } from '../lib.tsx';
+import { Area, Btn, Card, Field, Inp, Note, Page, Sel } from '../ui.tsx';
+import { AudiencePicker } from '../filters.tsx';
+import { EmailPreview } from '../editor.tsx';
+import { Steps } from '../guides.tsx';
+import { SEQUENCES, buildSequence, sequenceByKey, type Sequence } from '../../../src/shared/sequences.ts';
+
+const days = (s: Sequence) => { let h = 0; return s.steps.map((x) => Math.round((h += x.delay_hours) / 24) + 1); };
+export function CampaignStart() {
+  const { ws, workspace } = useApp(), nav = useNavigate(), loc = useLocation(), refs = useRefs(), counts = useW<Row>('/contact-counts');
+  const [step, setStep] = useState(0), [key, setKey] = useState(''), [a, setA] = useState<Record<string, string>>({}), [at, setAt] = useState(0), [name, setName] = useState(''), [aud, setAud] = useState<Row>((loc.state as Row | null)?.audience ?? {}), [acc, setAcc] = useState(''), [address, setAddress] = useState(''), [join, setJoin] = useState('');
+  const s = sequenceByKey(key), shown = useDebounced(a, 400), mails = s ? buildSequence(s, shown, true).steps : [], day = s ? days(s) : [], m = mails[at];
+  useEffect(() => { document.getElementById('main')?.scrollTo(0, 0); }, [step]);
+  const needAddress = !workspace.profile?.address?.trim(), account = acc || (loc.state as Row | null)?.account || (refs.accounts.find((x: Row) => x.status === 'ready' && x.provider !== 'sandbox') ?? refs.accounts.find((x: Row) => x.status === 'ready') ?? refs.accounts[0])?.id;
+  const create = useAct(async () => { if (needAddress && address.trim()) await api('PATCH', `/w/${ws}`, { profile: { address: address.trim() } }); return api('POST', `/w/${ws}/campaigns/from-sequence`, { sequence: key, answers: a, name, audience: aud, account_id: account ?? null, join: !join ? null : join === 'meta' ? { on: 'meta_lead' } : { on: 'form', ...(join === 'form' ? {} : { formId: join }) } }); }, { ok: 'Draft created. Read it through, then approve it.', then: (c) => nav(`/campaigns/${c.id}`) });
+  const none = Object.keys(aud).length === 0;
+  return <Page title="New drip campaign" sub="A few short emails, days apart. It stops for anyone who replies, and nothing is sent until you approve it."><Steps all={['Choose a goal', 'Fill in the details', 'Who gets it']} at={step} />
+    {step === 0 && <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{SEQUENCES.map((x) => <button key={x.key} className="flex flex-col rounded-xl border border-rule bg-surface p-5 text-left transition-colors hover:border-brand" onClick={() => { if (x.key !== key) { setKey(x.key); setName(x.name); setAt(0); setJoin(x.key === 'welcome' ? 'form' : ''); } setStep(1); }}><span className="text-[1.08rem] font-semibold text-ink">{x.name}</span><span className="mt-1 flex-1 text-muted">{x.when}</span><span className="mt-3 text-[.92rem]">{x.steps.length} emails over {days(x).at(-1)} days</span></button>)}</div>}
+    {step === 1 && s && <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"><Card className="p-6"><form className="space-y-4" onSubmit={(e) => { e.preventDefault(); setStep(2); }}><h2>{s.name}</h2><p className="text-muted">Answer in your own words. The grey text is an example. You can change every email afterwards.</p>
+      {s.questions.map((q) => { const p = { required: !q.optional, placeholder: q.example, value: a[q.key] ?? '', maxLength: 1000, onChange: (e: any) => setA({ ...a, [q.key]: e.target.value }) }; return <Field key={q.key} label={q.optional ? `${q.label} (optional)` : q.label} help={q.help}>{q.long ? <Area {...p} /> : <Inp {...p} type={q.link ? 'url' : 'text'} />}</Field>; })}
+      <div className="flex gap-2"><Btn onClick={() => setStep(0)}>Back</Btn><Btn kind="primary" type="submit">Continue</Btn></div></form></Card>
+      <div className="min-w-0"><div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Emails in this sequence">{mails.map((x, i) => <button key={i} type="button" aria-pressed={i === at} className={clsx('btn btn-sm', i === at ? 'border-brand/30 bg-brand-soft text-brand-text' : 'btn-plain')} onClick={() => setAt(i)}>Day {day[i]}</button>)}</div>{m && <div className="h-[560px]"><EmailPreview subject={m.subject} html={m.html} preheader={m.preheader} accountId={account} /></div>}</div></div>}
+    {step === 2 && s && <Card className="max-w-[820px] p-6"><form className="space-y-5" onSubmit={(e) => { e.preventDefault(); create.run(); }}><h2>Who should get it?</h2>
+      {counts.data && !Object.values(counts.data).some((n) => Number(n) > 0) ? <Note title="You have no contacts yet" action={<Btn sm onClick={() => nav('/contacts?import=1')}>Import contacts</Btn>}>You can create the draft now and choose people later.</Note> : <AudiencePicker value={aud} onChange={setAud} />}
+      <Field label="Add new people automatically" help={join ? <>Each person gets it once. After you approve the campaign, you turn this on in one more step.{join !== 'meta' && !refs.forms.length && <> You have no form yet. <Link className="link" to="/forms">Create one</Link> any time.</>}</> : 'Only the people chosen above get it. Anyone who arrives later does not.'}><Sel value={join} onChange={setJoin} options={[['', 'No'], ['form', 'Everyone who fills in a website form'], ...refs.forms.map((f: Row) => [f.id, `Only the form "${f.name}"`] as [string, string]), ...(refs.meta ? [['meta', 'New Facebook and Instagram leads'] as [string, string]] : [])]} /></Field>
+      <Note>Write only to people who asked to hear from you, or whom your law allows you to contact. Everyone on the do-not-email list is left out automatically.</Note>
+      <Field label="Campaign name"><Inp required maxLength={150} value={name} onChange={(e) => setName(e.target.value)} /></Field>
+      {refs.accounts.length ? <Field label="Send from"><Sel value={account} onChange={setAcc} options={refs.accounts.map((x: Row) => [x.id, `${x.name} (${x.from_email})`])} /></Field> : <Note kind="warn" title="No email account yet">You can create the draft now, but it cannot start until you <Link className="link" to="/email-setup">set up your email</Link>.</Note>}
+      {needAddress && <Field label="Your postal address" help="Marketing email must show where the sender can be reached. It appears at the end of each email."><Inp autoComplete="street-address" placeholder="5 Mill Lane, Leeds LS1 4AB, United Kingdom" value={address} onChange={(e) => setAddress(e.target.value)} /></Field>}
+      <div className="flex flex-wrap items-center gap-2"><Btn onClick={() => setStep(1)}>Back</Btn><Btn kind="primary" type="submit" busy={create.busy}>Create draft</Btn>{none && <span className="text-muted">{join ? 'Nobody is chosen above, so only new enquiries will get it.' : 'No one is chosen yet. You can also do that later.'}</span>}</div></form></Card>}
+  </Page>;
+}

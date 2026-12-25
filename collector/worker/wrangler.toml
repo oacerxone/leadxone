@@ -1,0 +1,11 @@
+name = "leadxone-collector"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+
+# 1. npx wrangler d1 create leadxone      and paste the id below
+# 2. npx wrangler secret put LEADXONE_KEY and paste the key from Leadxone
+# 3. npx wrangler deploy
+[[d1_databases]]
+binding = "DB"
+database_name = "leadxone"
+database_id = ""

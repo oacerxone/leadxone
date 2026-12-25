@@ -1,0 +1,654 @@
+{
+  "version": 1,
+  "key": "software",
+  "name": "Web and software development",
+  "description": "Web development and software companies",
+  "contactFields": [
+    {
+      "key": "project_type",
+      "label": "Project type",
+      "type": "select",
+      "options": [
+        "Website",
+        "Web app",
+        "Mobile app",
+        "E-commerce",
+        "Integration",
+        "Maintenance"
+      ]
+    },
+    {
+      "key": "budget_range",
+      "label": "Budget range",
+      "type": "select",
+      "options": [
+        "Under 5k",
+        "5k to 20k",
+        "20k to 50k",
+        "Over 50k"
+      ]
+    },
+    {
+      "key": "timeline",
+      "label": "Timeline",
+      "type": "text"
+    },
+    {
+      "key": "tech_stack",
+      "label": "Current technology",
+      "type": "text"
+    },
+    {
+      "key": "decision_role",
+      "label": "Role in the decision",
+      "type": "text"
+    }
+  ],
+  "pipeline": {
+    "name": "Sales",
+    "stages": [
+      {
+        "name": "New enquiry",
+        "probability": 5,
+        "kind": "open"
+      },
+      {
+        "name": "Discovery",
+        "probability": 20,
+        "kind": "open"
+      },
+      {
+        "name": "Scoping",
+        "probability": 40,
+        "kind": "open"
+      },
+      {
+        "name": "Proposal sent",
+        "probability": 60,
+        "kind": "open"
+      },
+      {
+        "name": "Contract review",
+        "probability": 80,
+        "kind": "open"
+      },
+      {
+        "name": "Won",
+        "probability": 100,
+        "kind": "won"
+      },
+      {
+        "name": "Lost",
+        "probability": 0,
+        "kind": "lost"
+      }
+    ]
+  },
+  "scoring": [
+    {
+      "event": "reply_interested",
+      "points": 30,
+      "label": "Interested reply"
+    },
+    {
+      "event": "reply_quotation",
+      "points": 35,
+      "label": "Asked for a quotation"
+    },
+    {
+      "event": "reply_info_request",
+      "points": 20,
+      "label": "Asked a question"
+    },
+    {
+      "event": "form_submitted",
+      "points": 20,
+      "label": "Sent a form"
+    },
+    {
+      "event": "meta_lead",
+      "points": 15,
+      "label": "Meta lead"
+    },
+    {
+      "when": {
+        "field": "phone",
+        "op": "exists"
+      },
+      "points": 5,
+      "label": "Has a phone number"
+    },
+    {
+      "when": {
+        "field": "custom.budget_range",
+        "op": "equals",
+        "value": "Over 50k"
+      },
+      "points": 25,
+      "label": "Large budget"
+    },
+    {
+      "when": {
+        "field": "custom.budget_range",
+        "op": "equals",
+        "value": "20k to 50k"
+      },
+      "points": 15,
+      "label": "Good budget"
+    },
+    {
+      "when": {
+        "field": "website",
+        "op": "exists",
+        "value": ""
+      },
+      "points": 5,
+      "label": "Has a website"
+    }
+  ],
+  "qualifyScore": 50,
+  "qualification": "A defined problem, a budget that fits the project type, access to the decision maker and a start within a quarter.",
+  "conversionGoals": [
+    {
+      "name": "Proposals sent",
+      "kind": "stage",
+      "stage": "Proposal sent"
+    },
+    {
+      "name": "Projects won",
+      "kind": "won"
+    }
+  ],
+  "emailTemplates": [
+    {
+      "key": "ack",
+      "name": "Project enquiry acknowledgement",
+      "subject": "Your {{contact.custom.project_type|project}} enquiry",
+      "html": "<p>Hi {{contact.first_name|there}},</p><p>Thanks for telling us about your project.</p><p>Before suggesting a solution I would like to understand the problem. Could you reply with what should be different once it is finished, and any fixed date?</p><p>A 30-minute call this week also works.</p><p>{{sender.name}}<br>{{business.name}}</p>"
+    },
+    {
+      "key": "intro",
+      "name": "Introduction",
+      "subject": "A question about {{contact.company|your}} website",
+      "html": "<p>Hi {{contact.first_name|there}},</p><p>I work with {{business.name}}, a software team. I had a look at how {{contact.company|your company}} presents itself online and have a few concrete suggestions.</p><p>Would it be useful if I sent them? No call needed.</p><p>{{sender.name}}<br>{{business.name}}</p>"
+    },
+    {
+      "key": "value",
+      "name": "Comparable work",
+      "subject": "How we approach a project like yours",
+      "html": "<p>Hi {{contact.first_name|there}},</p><p>We start with a short paid discovery, so you get a plan and an estimate you can use with any team.</p><p>Would that be a sensible first step for you?</p><p>{{sender.name}}<br>{{business.name}}</p>"
+    },
+    {
+      "key": "nudge",
+      "name": "Follow-up",
+      "subject": "Is this still a priority?",
+      "html": "<p>Hi {{contact.first_name|there}},</p><p>Is this still something you want to solve this quarter?</p><p>If not, I will close my notes and you can always write again.</p><p>{{sender.name}}<br>{{business.name}}</p>"
+    }
+  ],
+  "campaigns": [
+    {
+      "name": "Introduction sequence",
+      "objective": "Start conversations with new contacts",
+      "steps": [
+        {
+          "template": "intro",
+          "delay_hours": 0
+        },
+        {
+          "template": "value",
+          "delay_hours": 72
+        },
+        {
+          "template": "nudge",
+          "delay_hours": 120
+        }
+      ]
+    }
+  ],
+  "followUp": {
+    "firstResponseHours": 8,
+    "sequenceDays": [
+      0,
+      3,
+      8
+    ]
+  },
+  "forms": [
+    {
+      "name": "Project enquiry",
+      "fields": [
+        "project_type",
+        "budget_range",
+        "timeline"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "specVersion": 1,
+      "name": "New enquiry follow-up",
+      "description": "Answers each project enquiry, waits for a reply, follows up once, then hands over to a person.",
+      "settings": {
+        "reentry": "once"
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "type": "trigger.form_submitted",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {}
+        },
+        {
+          "id": "ack",
+          "type": "action.send_email",
+          "position": {
+            "x": 260,
+            "y": 120
+          },
+          "config": {
+            "subject": "Your {{contact.custom.project_type|project}} enquiry",
+            "html": "<p>Hi {{contact.first_name|there}},</p><p>Thanks for telling us about your project.</p><p>Before suggesting a solution I would like to understand the problem. Could you reply with what should be different once it is finished, and any fixed date?</p><p>A 30-minute call this week also works.</p><p>{{sender.name}}<br>{{business.name}}</p>",
+            "requireReview": false
+          },
+          "name": "Send acknowledgement"
+        },
+        {
+          "id": "call",
+          "type": "action.create_task",
+          "position": {
+            "x": 260,
+            "y": 300
+          },
+          "config": {
+            "title": "Book discovery call: {{contact.first_name}} {{contact.last_name}}",
+            "dueInHours": 8
+          }
+        },
+        {
+          "id": "wait",
+          "type": "logic.wait_reply",
+          "position": {
+            "x": 540,
+            "y": 120
+          },
+          "config": {
+            "amount": 2,
+            "unit": "days"
+          }
+        },
+        {
+          "id": "hot",
+          "type": "action.score",
+          "position": {
+            "x": 820,
+            "y": 20
+          },
+          "config": {
+            "mode": "add",
+            "amount": 20
+          }
+        },
+        {
+          "id": "notify",
+          "type": "action.notify",
+          "position": {
+            "x": 1080,
+            "y": 20
+          },
+          "config": {
+            "title": "{{contact.first_name}} replied",
+            "body": "Reply while the conversation is fresh."
+          }
+        },
+        {
+          "id": "hours",
+          "type": "logic.business_hours",
+          "position": {
+            "x": 820,
+            "y": 220
+          },
+          "config": {
+            "days": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "start": "09:00",
+            "end": "18:00",
+            "zone": "contact"
+          }
+        },
+        {
+          "id": "nudge",
+          "type": "action.send_followup",
+          "position": {
+            "x": 1080,
+            "y": 220
+          },
+          "config": {
+            "html": "<p>Hi {{contact.first_name|there}},</p><p>Is this still something you want to solve this quarter?</p><p>If not, I will close my notes and you can always write again.</p><p>{{sender.name}}<br>{{business.name}}</p>",
+            "requireReview": false
+          }
+        },
+        {
+          "id": "wait2",
+          "type": "logic.wait_reply",
+          "position": {
+            "x": 1340,
+            "y": 220
+          },
+          "config": {
+            "amount": 3,
+            "unit": "days"
+          }
+        },
+        {
+          "id": "handover",
+          "type": "action.create_task",
+          "position": {
+            "x": 1600,
+            "y": 280
+          },
+          "config": {
+            "title": "Call {{contact.first_name}}, no reply to two emails",
+            "dueInHours": 24
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "start",
+          "target": "ack",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "start",
+          "target": "call",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "ack",
+          "target": "wait",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "wait",
+          "target": "hot",
+          "sourceHandle": "replied"
+        },
+        {
+          "source": "hot",
+          "target": "notify",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "wait",
+          "target": "hours",
+          "sourceHandle": "timeout"
+        },
+        {
+          "source": "hours",
+          "target": "nudge",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "nudge",
+          "target": "wait2",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "wait2",
+          "target": "handover",
+          "sourceHandle": "timeout"
+        }
+      ]
+    },
+    {
+      "specVersion": 1,
+      "name": "Sort replies",
+      "description": "Moves leads and creates tasks according to what they answered.",
+      "settings": {
+        "reentry": "always"
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "type": "trigger.email_reply",
+          "position": {
+            "x": 0,
+            "y": 160
+          },
+          "config": {}
+        },
+        {
+          "id": "sort",
+          "type": "logic.switch",
+          "position": {
+            "x": 260,
+            "y": 160
+          },
+          "config": {
+            "value": "{{trigger.classification}}",
+            "cases": [
+              "interested",
+              "quotation",
+              "info_request",
+              "not_interested"
+            ]
+          }
+        },
+        {
+          "id": "interested",
+          "type": "action.lifecycle",
+          "position": {
+            "x": 560,
+            "y": 0
+          },
+          "config": {
+            "lifecycle": "interested"
+          }
+        },
+        {
+          "id": "stage",
+          "type": "action.move_stage",
+          "position": {
+            "x": 820,
+            "y": 0
+          },
+          "config": {
+            "stageId": "stage:Discovery",
+            "title": "{{contact.company}} {{contact.first_name}}"
+          }
+        },
+        {
+          "id": "quote",
+          "type": "action.create_task",
+          "position": {
+            "x": 560,
+            "y": 130
+          },
+          "config": {
+            "title": "Scope and estimate for {{contact.first_name}} {{contact.last_name}}",
+            "dueInHours": 8
+          }
+        },
+        {
+          "id": "info",
+          "type": "action.create_task",
+          "position": {
+            "x": 560,
+            "y": 260
+          },
+          "config": {
+            "title": "Answer {{contact.first_name}}’s question",
+            "dueInHours": 12
+          }
+        },
+        {
+          "id": "no",
+          "type": "action.lifecycle",
+          "position": {
+            "x": 560,
+            "y": 390
+          },
+          "config": {
+            "lifecycle": "lost"
+          }
+        },
+        {
+          "id": "review",
+          "type": "action.notify",
+          "position": {
+            "x": 560,
+            "y": 520
+          },
+          "config": {
+            "title": "Check the reply from {{contact.first_name}}"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "start",
+          "target": "sort",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "sort",
+          "target": "interested",
+          "sourceHandle": "case:interested"
+        },
+        {
+          "source": "interested",
+          "target": "stage",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "sort",
+          "target": "quote",
+          "sourceHandle": "case:quotation"
+        },
+        {
+          "source": "sort",
+          "target": "info",
+          "sourceHandle": "case:info_request"
+        },
+        {
+          "source": "sort",
+          "target": "no",
+          "sourceHandle": "case:not_interested"
+        },
+        {
+          "source": "sort",
+          "target": "review",
+          "sourceHandle": "default"
+        }
+      ]
+    },
+    {
+      "specVersion": 1,
+      "name": "Proposal follow-up",
+      "description": "Follows up a proposal after a few days.",
+      "settings": {
+        "reentry": "once"
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "type": "trigger.stage_changed",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "stageId": "stage:Proposal sent"
+          }
+        },
+        {
+          "id": "now",
+          "type": "action.create_task",
+          "position": {
+            "x": 260,
+            "y": 120
+          },
+          "config": {
+            "title": "Confirm {{contact.company}} opened the proposal",
+            "dueInHours": 4
+          }
+        },
+        {
+          "id": "wait",
+          "type": "logic.delay",
+          "position": {
+            "x": 520,
+            "y": 120
+          },
+          "config": {
+            "amount": 3,
+            "unit": "days"
+          }
+        },
+        {
+          "id": "mail",
+          "type": "action.send_email",
+          "position": {
+            "x": 780,
+            "y": 120
+          },
+          "config": {
+            "subject": "Questions about the proposal?",
+            "html": "<p>Hi {{contact.first_name|there}},</p><p>Did the proposal answer your questions? I am happy to adjust the scope if the budget or date moved.</p><p>If others need to review it, I can join a short call.</p><p>{{sender.name}}<br>{{business.name}}</p>",
+            "requireReview": true
+          }
+        },
+        {
+          "id": "remind",
+          "type": "action.reminder",
+          "position": {
+            "x": 1040,
+            "y": 120
+          },
+          "config": {
+            "title": "Proposal decision with {{contact.first_name}}",
+            "inHours": 48
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "start",
+          "target": "now",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "now",
+          "target": "wait",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "wait",
+          "target": "mail",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "mail",
+          "target": "remind",
+          "sourceHandle": "out"
+        }
+      ]
+    }
+  ],
+  "compliance": {
+    "adCategories": [],
+    "contentRules": [],
+    "notes": ""
+  },
+  "ads": {
+    "objective": "OUTCOME_LEADS"
+  }
+}

@@ -1,0 +1,671 @@
+{
+  "version": 1,
+  "key": "pharma",
+  "name": "Pharmaceutical B2B",
+  "description": "Manufacturers, distributors and B2B suppliers",
+  "contactFields": [
+    {
+      "key": "business_type",
+      "label": "Business type",
+      "type": "select",
+      "options": [
+        "Distributor",
+        "Hospital",
+        "Pharmacy chain",
+        "Manufacturer",
+        "Government"
+      ]
+    },
+    {
+      "key": "licence_no",
+      "label": "Drug licence number",
+      "type": "text"
+    },
+    {
+      "key": "licence_verified",
+      "label": "Licence verified",
+      "type": "select",
+      "options": [
+        "No",
+        "Yes"
+      ]
+    },
+    {
+      "key": "molecules",
+      "label": "Products or molecules",
+      "type": "text"
+    },
+    {
+      "key": "order_volume",
+      "label": "Monthly volume",
+      "type": "text"
+    },
+    {
+      "key": "export_country",
+      "label": "Destination country",
+      "type": "text"
+    }
+  ],
+  "pipeline": {
+    "name": "Sales",
+    "stages": [
+      {
+        "name": "New enquiry",
+        "probability": 5,
+        "kind": "open"
+      },
+      {
+        "name": "Licence check",
+        "probability": 15,
+        "kind": "open"
+      },
+      {
+        "name": "Documents shared",
+        "probability": 30,
+        "kind": "open"
+      },
+      {
+        "name": "Samples or audit",
+        "probability": 50,
+        "kind": "open"
+      },
+      {
+        "name": "Quotation",
+        "probability": 65,
+        "kind": "open"
+      },
+      {
+        "name": "Agreement",
+        "probability": 85,
+        "kind": "open"
+      },
+      {
+        "name": "Supplying",
+        "probability": 100,
+        "kind": "won"
+      },
+      {
+        "name": "Not proceeding",
+        "probability": 0,
+        "kind": "lost"
+      }
+    ]
+  },
+  "scoring": [
+    {
+      "event": "reply_interested",
+      "points": 30,
+      "label": "Interested reply"
+    },
+    {
+      "event": "reply_quotation",
+      "points": 35,
+      "label": "Asked for a quotation"
+    },
+    {
+      "event": "reply_info_request",
+      "points": 20,
+      "label": "Asked a question"
+    },
+    {
+      "event": "form_submitted",
+      "points": 20,
+      "label": "Sent a form"
+    },
+    {
+      "event": "meta_lead",
+      "points": 15,
+      "label": "Meta lead"
+    },
+    {
+      "when": {
+        "field": "phone",
+        "op": "exists"
+      },
+      "points": 5,
+      "label": "Has a phone number"
+    },
+    {
+      "when": {
+        "field": "custom.licence_verified",
+        "op": "equals",
+        "value": "Yes"
+      },
+      "points": 30,
+      "label": "Licence verified"
+    },
+    {
+      "when": {
+        "field": "custom.order_volume",
+        "op": "exists",
+        "value": ""
+      },
+      "points": 15,
+      "label": "Volume known"
+    }
+  ],
+  "qualifyScore": 60,
+  "qualification": "A licensed business, not a patient or consumer. Products are in our range, volume is stated and the destination is a market we may supply.",
+  "conversionGoals": [
+    {
+      "name": "Licences verified",
+      "kind": "stage",
+      "stage": "Documents shared"
+    },
+    {
+      "name": "Supply agreements",
+      "kind": "won"
+    }
+  ],
+  "emailTemplates": [
+    {
+      "key": "ack",
+      "name": "Trade enquiry acknowledgement",
+      "subject": "Your enquiry to {{business.name}}",
+      "html": "<p>Hi {{contact.first_name|there}},</p><p>Thank you for contacting {{business.name}}. We supply licensed businesses only.</p><p>To prepare a quotation, please reply with your licence number, the products you need, expected monthly volume and destination.</p><p>{{sender.name}}<br>{{business.name}}</p>"
+    },
+    {
+      "key": "intro",
+      "name": "Supplier introduction",
+      "subject": "Supply partnership with {{business.name}}",
+      "html": "<p>Hi {{contact.first_name|there}},</p><p>{{business.name}} supplies licensed distributors and institutions. I am writing to {{contact.company|your company}} about a possible supply partnership.</p><p>If it is relevant, I can send our product list and quality certificates.</p><p>{{sender.name}}<br>{{business.name}}</p>"
+    },
+    {
+      "key": "value",
+      "name": "Quality documents",
+      "subject": "Product list and certificates",
+      "html": "<p>Hi {{contact.first_name|there}},</p><p>I can share our product list, manufacturing certificates and sample documentation for your quality team.</p><p>Who should I address them to?</p><p>{{sender.name}}<br>{{business.name}}</p>"
+    },
+    {
+      "key": "nudge",
+      "name": "Follow-up",
+      "subject": "Documents you may need",
+      "html": "<p>Hi {{contact.first_name|there}},</p><p>Following up on my earlier message. If you are not the right person for sourcing, could you point me to them?</p><p>{{sender.name}}<br>{{business.name}}</p>"
+    }
+  ],
+  "campaigns": [
+    {
+      "name": "Introduction sequence",
+      "objective": "Start conversations with new contacts",
+      "steps": [
+        {
+          "template": "intro",
+          "delay_hours": 0
+        },
+        {
+          "template": "value",
+          "delay_hours": 72
+        },
+        {
+          "template": "nudge",
+          "delay_hours": 120
+        }
+      ]
+    }
+  ],
+  "followUp": {
+    "firstResponseHours": 8,
+    "sequenceDays": [
+      0,
+      3,
+      8
+    ]
+  },
+  "forms": [
+    {
+      "name": "Trade enquiry",
+      "fields": [
+        "business_type",
+        "licence_no",
+        "molecules",
+        "order_volume"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "specVersion": 1,
+      "name": "New enquiry follow-up",
+      "description": "Answers each trade enquiry, waits for a reply, follows up once, then hands over to a person.",
+      "settings": {
+        "reentry": "once"
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "type": "trigger.form_submitted",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {}
+        },
+        {
+          "id": "ack",
+          "type": "action.send_email",
+          "position": {
+            "x": 260,
+            "y": 120
+          },
+          "config": {
+            "subject": "Your enquiry to {{business.name}}",
+            "html": "<p>Hi {{contact.first_name|there}},</p><p>Thank you for contacting {{business.name}}. We supply licensed businesses only.</p><p>To prepare a quotation, please reply with your licence number, the products you need, expected monthly volume and destination.</p><p>{{sender.name}}<br>{{business.name}}</p>",
+            "requireReview": false
+          },
+          "name": "Send acknowledgement"
+        },
+        {
+          "id": "call",
+          "type": "action.create_task",
+          "position": {
+            "x": 260,
+            "y": 300
+          },
+          "config": {
+            "title": "Verify licence and qualify: {{contact.first_name}} {{contact.last_name}}",
+            "dueInHours": 8
+          }
+        },
+        {
+          "id": "wait",
+          "type": "logic.wait_reply",
+          "position": {
+            "x": 540,
+            "y": 120
+          },
+          "config": {
+            "amount": 2,
+            "unit": "days"
+          }
+        },
+        {
+          "id": "hot",
+          "type": "action.score",
+          "position": {
+            "x": 820,
+            "y": 20
+          },
+          "config": {
+            "mode": "add",
+            "amount": 20
+          }
+        },
+        {
+          "id": "notify",
+          "type": "action.notify",
+          "position": {
+            "x": 1080,
+            "y": 20
+          },
+          "config": {
+            "title": "{{contact.first_name}} replied",
+            "body": "Reply while the conversation is fresh."
+          }
+        },
+        {
+          "id": "hours",
+          "type": "logic.business_hours",
+          "position": {
+            "x": 820,
+            "y": 220
+          },
+          "config": {
+            "days": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "start": "09:00",
+            "end": "18:00",
+            "zone": "contact"
+          }
+        },
+        {
+          "id": "nudge",
+          "type": "action.send_followup",
+          "position": {
+            "x": 1080,
+            "y": 220
+          },
+          "config": {
+            "html": "<p>Hi {{contact.first_name|there}},</p><p>Following up on my earlier message. If you are not the right person for sourcing, could you point me to them?</p><p>{{sender.name}}<br>{{business.name}}</p>",
+            "requireReview": false
+          }
+        },
+        {
+          "id": "wait2",
+          "type": "logic.wait_reply",
+          "position": {
+            "x": 1340,
+            "y": 220
+          },
+          "config": {
+            "amount": 3,
+            "unit": "days"
+          }
+        },
+        {
+          "id": "handover",
+          "type": "action.create_task",
+          "position": {
+            "x": 1600,
+            "y": 280
+          },
+          "config": {
+            "title": "Call {{contact.first_name}}, no reply to two emails",
+            "dueInHours": 24
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "start",
+          "target": "ack",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "start",
+          "target": "call",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "ack",
+          "target": "wait",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "wait",
+          "target": "hot",
+          "sourceHandle": "replied"
+        },
+        {
+          "source": "hot",
+          "target": "notify",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "wait",
+          "target": "hours",
+          "sourceHandle": "timeout"
+        },
+        {
+          "source": "hours",
+          "target": "nudge",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "nudge",
+          "target": "wait2",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "wait2",
+          "target": "handover",
+          "sourceHandle": "timeout"
+        }
+      ]
+    },
+    {
+      "specVersion": 1,
+      "name": "Sort replies",
+      "description": "Moves leads and creates tasks according to what they answered.",
+      "settings": {
+        "reentry": "always"
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "type": "trigger.email_reply",
+          "position": {
+            "x": 0,
+            "y": 160
+          },
+          "config": {}
+        },
+        {
+          "id": "sort",
+          "type": "logic.switch",
+          "position": {
+            "x": 260,
+            "y": 160
+          },
+          "config": {
+            "value": "{{trigger.classification}}",
+            "cases": [
+              "interested",
+              "quotation",
+              "info_request",
+              "not_interested"
+            ]
+          }
+        },
+        {
+          "id": "interested",
+          "type": "action.lifecycle",
+          "position": {
+            "x": 560,
+            "y": 0
+          },
+          "config": {
+            "lifecycle": "interested"
+          }
+        },
+        {
+          "id": "stage",
+          "type": "action.move_stage",
+          "position": {
+            "x": 820,
+            "y": 0
+          },
+          "config": {
+            "stageId": "stage:Licence check",
+            "title": "{{contact.company}} {{contact.first_name}}"
+          }
+        },
+        {
+          "id": "quote",
+          "type": "action.create_task",
+          "position": {
+            "x": 560,
+            "y": 130
+          },
+          "config": {
+            "title": "Prepare quotation for {{contact.first_name}} {{contact.last_name}}",
+            "dueInHours": 8
+          }
+        },
+        {
+          "id": "info",
+          "type": "action.create_task",
+          "position": {
+            "x": 560,
+            "y": 260
+          },
+          "config": {
+            "title": "Answer {{contact.first_name}}’s question",
+            "dueInHours": 12
+          }
+        },
+        {
+          "id": "no",
+          "type": "action.lifecycle",
+          "position": {
+            "x": 560,
+            "y": 390
+          },
+          "config": {
+            "lifecycle": "lost"
+          }
+        },
+        {
+          "id": "review",
+          "type": "action.notify",
+          "position": {
+            "x": 560,
+            "y": 520
+          },
+          "config": {
+            "title": "Check the reply from {{contact.first_name}}"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "start",
+          "target": "sort",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "sort",
+          "target": "interested",
+          "sourceHandle": "case:interested"
+        },
+        {
+          "source": "interested",
+          "target": "stage",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "sort",
+          "target": "quote",
+          "sourceHandle": "case:quotation"
+        },
+        {
+          "source": "sort",
+          "target": "info",
+          "sourceHandle": "case:info_request"
+        },
+        {
+          "source": "sort",
+          "target": "no",
+          "sourceHandle": "case:not_interested"
+        },
+        {
+          "source": "sort",
+          "target": "review",
+          "sourceHandle": "default"
+        }
+      ]
+    },
+    {
+      "specVersion": 1,
+      "name": "After documents are shared",
+      "description": "Checks that the buyer’s quality team has what it needs.",
+      "settings": {
+        "reentry": "once"
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "type": "trigger.stage_changed",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "stageId": "stage:Documents shared"
+          }
+        },
+        {
+          "id": "now",
+          "type": "action.create_task",
+          "position": {
+            "x": 260,
+            "y": 120
+          },
+          "config": {
+            "title": "Confirm {{contact.company}} received the documents",
+            "dueInHours": 4
+          }
+        },
+        {
+          "id": "wait",
+          "type": "logic.delay",
+          "position": {
+            "x": 520,
+            "y": 120
+          },
+          "config": {
+            "amount": 4,
+            "unit": "days"
+          }
+        },
+        {
+          "id": "mail",
+          "type": "action.send_email",
+          "position": {
+            "x": 780,
+            "y": 120
+          },
+          "config": {
+            "subject": "Questions from your quality team?",
+            "html": "<p>Hi {{contact.first_name|there}},</p><p>Did your quality team find everything they need in the documents?</p><p>I can arrange a call with our regulatory colleagues or provide missing certificates.</p><p>{{sender.name}}<br>{{business.name}}</p>",
+            "requireReview": true
+          }
+        },
+        {
+          "id": "remind",
+          "type": "action.reminder",
+          "position": {
+            "x": 1040,
+            "y": 120
+          },
+          "config": {
+            "title": "Follow up documents with {{contact.first_name}}",
+            "inHours": 48
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "start",
+          "target": "now",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "now",
+          "target": "wait",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "wait",
+          "target": "mail",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "mail",
+          "target": "remind",
+          "sourceHandle": "out"
+        }
+      ]
+    }
+  ],
+  "compliance": {
+    "regulated": true,
+    "requireReviewer": true,
+    "audienceStatement": "Recipients are licensed businesses or healthcare professionals, not patients or the public.",
+    "contentRules": [
+      {
+        "pattern": "\\b(cures?|miracle|100% (safe|effective)|no side effects?|guaranteed (cure|results?))\\b",
+        "message": "Absolute medical claims are not allowed.",
+        "block": true
+      },
+      {
+        "pattern": "\\b(treats?|heals?|prevents?)\\b",
+        "message": "Therapeutic claims need approved wording and evidence."
+      },
+      {
+        "pattern": "without (a )?prescription",
+        "message": "Do not promote supply without a prescription.",
+        "block": true
+      }
+    ],
+    "adCategories": [],
+    "notes": "Promotion of prescription medicines to the public is restricted in most countries, and Meta requires authorisation for pharmaceutical advertising. Have a qualified person review every campaign."
+  },
+  "ads": {
+    "objective": "OUTCOME_LEADS"
+  }
+}

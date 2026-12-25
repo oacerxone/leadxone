@@ -1,0 +1,667 @@
+{
+  "version": 1,
+  "key": "real_estate",
+  "name": "Real estate",
+  "description": "Developers, builders and property consultants",
+  "contactFields": [
+    {
+      "key": "property_type",
+      "label": "Property type",
+      "type": "select",
+      "options": [
+        "Apartment",
+        "Villa",
+        "Plot",
+        "Commercial"
+      ]
+    },
+    {
+      "key": "budget",
+      "label": "Budget",
+      "type": "number"
+    },
+    {
+      "key": "preferred_area",
+      "label": "Preferred area",
+      "type": "text"
+    },
+    {
+      "key": "purpose",
+      "label": "Purpose",
+      "type": "select",
+      "options": [
+        "Own use",
+        "Investment"
+      ]
+    },
+    {
+      "key": "possession",
+      "label": "Possession needed",
+      "type": "select",
+      "options": [
+        "Immediate",
+        "Within 6 months",
+        "Within 2 years"
+      ]
+    },
+    {
+      "key": "site_visit",
+      "label": "Site visit date",
+      "type": "date"
+    }
+  ],
+  "pipeline": {
+    "name": "Sales",
+    "stages": [
+      {
+        "name": "New enquiry",
+        "probability": 5,
+        "kind": "open"
+      },
+      {
+        "name": "Requirement understood",
+        "probability": 15,
+        "kind": "open"
+      },
+      {
+        "name": "Site visit booked",
+        "probability": 35,
+        "kind": "open"
+      },
+      {
+        "name": "Site visit done",
+        "probability": 50,
+        "kind": "open"
+      },
+      {
+        "name": "Negotiation",
+        "probability": 70,
+        "kind": "open"
+      },
+      {
+        "name": "Booked",
+        "probability": 100,
+        "kind": "won"
+      },
+      {
+        "name": "Lost",
+        "probability": 0,
+        "kind": "lost"
+      }
+    ]
+  },
+  "scoring": [
+    {
+      "event": "reply_interested",
+      "points": 30,
+      "label": "Interested reply"
+    },
+    {
+      "event": "reply_quotation",
+      "points": 35,
+      "label": "Asked for a quotation"
+    },
+    {
+      "event": "reply_info_request",
+      "points": 20,
+      "label": "Asked a question"
+    },
+    {
+      "event": "form_submitted",
+      "points": 20,
+      "label": "Sent a form"
+    },
+    {
+      "event": "meta_lead",
+      "points": 15,
+      "label": "Meta lead"
+    },
+    {
+      "when": {
+        "field": "phone",
+        "op": "exists"
+      },
+      "points": 5,
+      "label": "Has a phone number"
+    },
+    {
+      "when": {
+        "field": "custom.possession",
+        "op": "equals",
+        "value": "Immediate"
+      },
+      "points": 20,
+      "label": "Needs possession now"
+    },
+    {
+      "when": {
+        "field": "custom.budget",
+        "op": "exists",
+        "value": ""
+      },
+      "points": 10,
+      "label": "Budget known"
+    },
+    {
+      "when": {
+        "field": "custom.site_visit",
+        "op": "exists",
+        "value": ""
+      },
+      "points": 25,
+      "label": "Site visit planned"
+    }
+  ],
+  "qualifyScore": 50,
+  "qualification": "Budget matches available inventory, location is one we serve, the decision maker is involved, and possession is needed within 12 months.",
+  "conversionGoals": [
+    {
+      "name": "Site visits",
+      "kind": "stage",
+      "stage": "Site visit done"
+    },
+    {
+      "name": "Bookings",
+      "kind": "won"
+    }
+  ],
+  "emailTemplates": [
+    {
+      "key": "ack",
+      "name": "Enquiry acknowledgement",
+      "subject": "Your enquiry with {{business.name}}",
+      "html": "<p>Hi {{contact.first_name|there}},</p><p>Thank you for your enquiry about {{contact.service_interest|our projects}}.</p><p>So I only send homes that fit, could you reply with your budget, the area you prefer and when you need possession?</p><p>I can also arrange a site visit this week.</p><p>{{sender.name}}<br>{{business.name}}</p>"
+    },
+    {
+      "key": "intro",
+      "name": "Project introduction",
+      "subject": "{{contact.custom.property_type|Homes}} in {{contact.location|your area}}",
+      "html": "<p>Hi {{contact.first_name|there}},</p><p>We are {{business.name}}. We have availability in {{contact.location|your area}} that may suit what you are looking for.</p><p>If you share your budget and preferred size, I will send floor plans and current prices.</p><p>{{sender.name}}<br>{{business.name}}</p>"
+    },
+    {
+      "key": "value",
+      "name": "Floor plans and prices",
+      "subject": "Floor plans and current prices",
+      "html": "<p>Hi {{contact.first_name|there}},</p><p>I can send the floor plans, price sheet and approval documents so you can compare calmly.</p><p>Which is more useful to you first: the plans or a visit?</p><p>{{sender.name}}<br>{{business.name}}</p>"
+    },
+    {
+      "key": "nudge",
+      "name": "Gentle follow-up",
+      "subject": "Still looking?",
+      "html": "<p>Hi {{contact.first_name|there}},</p><p>I wanted to check whether you are still looking for a property.</p><p>If your plans changed, a one-line reply is enough and I will stop writing.</p><p>{{sender.name}}<br>{{business.name}}</p>"
+    }
+  ],
+  "campaigns": [
+    {
+      "name": "Introduction sequence",
+      "objective": "Start conversations with new contacts",
+      "steps": [
+        {
+          "template": "intro",
+          "delay_hours": 0
+        },
+        {
+          "template": "value",
+          "delay_hours": 72
+        },
+        {
+          "template": "nudge",
+          "delay_hours": 120
+        }
+      ]
+    }
+  ],
+  "followUp": {
+    "firstResponseHours": 1,
+    "sequenceDays": [
+      0,
+      3,
+      8
+    ]
+  },
+  "forms": [
+    {
+      "name": "Property enquiry",
+      "fields": [
+        "property_type",
+        "budget",
+        "preferred_area"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "specVersion": 1,
+      "name": "New enquiry follow-up",
+      "description": "Answers each property enquiry, waits for a reply, follows up once, then hands over to a person.",
+      "settings": {
+        "reentry": "once"
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "type": "trigger.form_submitted",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {}
+        },
+        {
+          "id": "ack",
+          "type": "action.send_email",
+          "position": {
+            "x": 260,
+            "y": 120
+          },
+          "config": {
+            "subject": "Your enquiry with {{business.name}}",
+            "html": "<p>Hi {{contact.first_name|there}},</p><p>Thank you for your enquiry about {{contact.service_interest|our projects}}.</p><p>So I only send homes that fit, could you reply with your budget, the area you prefer and when you need possession?</p><p>I can also arrange a site visit this week.</p><p>{{sender.name}}<br>{{business.name}}</p>",
+            "requireReview": false
+          },
+          "name": "Send acknowledgement"
+        },
+        {
+          "id": "call",
+          "type": "action.create_task",
+          "position": {
+            "x": 260,
+            "y": 300
+          },
+          "config": {
+            "title": "Call about the property enquiry: {{contact.first_name}} {{contact.last_name}}",
+            "dueInHours": 1
+          }
+        },
+        {
+          "id": "wait",
+          "type": "logic.wait_reply",
+          "position": {
+            "x": 540,
+            "y": 120
+          },
+          "config": {
+            "amount": 2,
+            "unit": "days"
+          }
+        },
+        {
+          "id": "hot",
+          "type": "action.score",
+          "position": {
+            "x": 820,
+            "y": 20
+          },
+          "config": {
+            "mode": "add",
+            "amount": 20
+          }
+        },
+        {
+          "id": "notify",
+          "type": "action.notify",
+          "position": {
+            "x": 1080,
+            "y": 20
+          },
+          "config": {
+            "title": "{{contact.first_name}} replied",
+            "body": "Reply while the conversation is fresh."
+          }
+        },
+        {
+          "id": "hours",
+          "type": "logic.business_hours",
+          "position": {
+            "x": 820,
+            "y": 220
+          },
+          "config": {
+            "days": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "start": "09:00",
+            "end": "18:00",
+            "zone": "contact"
+          }
+        },
+        {
+          "id": "nudge",
+          "type": "action.send_followup",
+          "position": {
+            "x": 1080,
+            "y": 220
+          },
+          "config": {
+            "html": "<p>Hi {{contact.first_name|there}},</p><p>I wanted to check whether you are still looking for a property.</p><p>If your plans changed, a one-line reply is enough and I will stop writing.</p><p>{{sender.name}}<br>{{business.name}}</p>",
+            "requireReview": false
+          }
+        },
+        {
+          "id": "wait2",
+          "type": "logic.wait_reply",
+          "position": {
+            "x": 1340,
+            "y": 220
+          },
+          "config": {
+            "amount": 3,
+            "unit": "days"
+          }
+        },
+        {
+          "id": "handover",
+          "type": "action.create_task",
+          "position": {
+            "x": 1600,
+            "y": 280
+          },
+          "config": {
+            "title": "Call {{contact.first_name}}, no reply to two emails",
+            "dueInHours": 24
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "start",
+          "target": "ack",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "start",
+          "target": "call",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "ack",
+          "target": "wait",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "wait",
+          "target": "hot",
+          "sourceHandle": "replied"
+        },
+        {
+          "source": "hot",
+          "target": "notify",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "wait",
+          "target": "hours",
+          "sourceHandle": "timeout"
+        },
+        {
+          "source": "hours",
+          "target": "nudge",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "nudge",
+          "target": "wait2",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "wait2",
+          "target": "handover",
+          "sourceHandle": "timeout"
+        }
+      ]
+    },
+    {
+      "specVersion": 1,
+      "name": "Sort replies",
+      "description": "Moves leads and creates tasks according to what they answered.",
+      "settings": {
+        "reentry": "always"
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "type": "trigger.email_reply",
+          "position": {
+            "x": 0,
+            "y": 160
+          },
+          "config": {}
+        },
+        {
+          "id": "sort",
+          "type": "logic.switch",
+          "position": {
+            "x": 260,
+            "y": 160
+          },
+          "config": {
+            "value": "{{trigger.classification}}",
+            "cases": [
+              "interested",
+              "quotation",
+              "info_request",
+              "not_interested"
+            ]
+          }
+        },
+        {
+          "id": "interested",
+          "type": "action.lifecycle",
+          "position": {
+            "x": 560,
+            "y": 0
+          },
+          "config": {
+            "lifecycle": "interested"
+          }
+        },
+        {
+          "id": "stage",
+          "type": "action.move_stage",
+          "position": {
+            "x": 820,
+            "y": 0
+          },
+          "config": {
+            "stageId": "stage:Requirement understood",
+            "title": "{{contact.company}} {{contact.first_name}}"
+          }
+        },
+        {
+          "id": "quote",
+          "type": "action.create_task",
+          "position": {
+            "x": 560,
+            "y": 130
+          },
+          "config": {
+            "title": "Send price sheet for {{contact.first_name}} {{contact.last_name}}",
+            "dueInHours": 8
+          }
+        },
+        {
+          "id": "info",
+          "type": "action.create_task",
+          "position": {
+            "x": 560,
+            "y": 260
+          },
+          "config": {
+            "title": "Answer {{contact.first_name}}’s question",
+            "dueInHours": 12
+          }
+        },
+        {
+          "id": "no",
+          "type": "action.lifecycle",
+          "position": {
+            "x": 560,
+            "y": 390
+          },
+          "config": {
+            "lifecycle": "lost"
+          }
+        },
+        {
+          "id": "review",
+          "type": "action.notify",
+          "position": {
+            "x": 560,
+            "y": 520
+          },
+          "config": {
+            "title": "Check the reply from {{contact.first_name}}"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "start",
+          "target": "sort",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "sort",
+          "target": "interested",
+          "sourceHandle": "case:interested"
+        },
+        {
+          "source": "interested",
+          "target": "stage",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "sort",
+          "target": "quote",
+          "sourceHandle": "case:quotation"
+        },
+        {
+          "source": "sort",
+          "target": "info",
+          "sourceHandle": "case:info_request"
+        },
+        {
+          "source": "sort",
+          "target": "no",
+          "sourceHandle": "case:not_interested"
+        },
+        {
+          "source": "sort",
+          "target": "review",
+          "sourceHandle": "default"
+        }
+      ]
+    },
+    {
+      "specVersion": 1,
+      "name": "After a site visit",
+      "description": "Collects feedback after the visit.",
+      "settings": {
+        "reentry": "once"
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "type": "trigger.stage_changed",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "stageId": "stage:Site visit done"
+          }
+        },
+        {
+          "id": "now",
+          "type": "action.create_task",
+          "position": {
+            "x": 260,
+            "y": 120
+          },
+          "config": {
+            "title": "Note feedback from {{contact.first_name}}’s visit",
+            "dueInHours": 4
+          }
+        },
+        {
+          "id": "wait",
+          "type": "logic.delay",
+          "position": {
+            "x": 520,
+            "y": 120
+          },
+          "config": {
+            "amount": 1,
+            "unit": "days"
+          }
+        },
+        {
+          "id": "mail",
+          "type": "action.send_email",
+          "position": {
+            "x": 780,
+            "y": 120
+          },
+          "config": {
+            "subject": "How was the visit?",
+            "html": "<p>Hi {{contact.first_name|there}},</p><p>Thank you for visiting. What did you like, and what would you change?</p><p>I can hold a unit for a short time while you decide, if that helps.</p><p>{{sender.name}}<br>{{business.name}}</p>",
+            "requireReview": true
+          }
+        },
+        {
+          "id": "remind",
+          "type": "action.reminder",
+          "position": {
+            "x": 1040,
+            "y": 120
+          },
+          "config": {
+            "title": "Discuss next step with {{contact.first_name}}",
+            "inHours": 48
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "start",
+          "target": "now",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "now",
+          "target": "wait",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "wait",
+          "target": "mail",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "mail",
+          "target": "remind",
+          "sourceHandle": "out"
+        }
+      ]
+    }
+  ],
+  "compliance": {
+    "adCategories": [
+      "HOUSING"
+    ],
+    "contentRules": [
+      {
+        "pattern": "guaranteed (return|appreciation|rent)",
+        "message": "Guaranteed returns are usually not allowed in property advertising."
+      }
+    ],
+    "notes": "Property adverts on Meta must declare the Housing category, which limits targeting by age, gender and postcode. Show project registration numbers where your law requires them."
+  },
+  "ads": {
+    "objective": "OUTCOME_LEADS"
+  }
+}

@@ -1,0 +1,640 @@
+{
+  "version": 1,
+  "key": "media",
+  "name": "Media production",
+  "description": "Video, photography and production companies",
+  "contactFields": [
+    {
+      "key": "production_type",
+      "label": "Production type",
+      "type": "select",
+      "options": [
+        "Corporate film",
+        "Advert",
+        "Event",
+        "Social content",
+        "Product",
+        "Property film"
+      ]
+    },
+    {
+      "key": "shoot_date",
+      "label": "Shoot date",
+      "type": "date"
+    },
+    {
+      "key": "shoot_location",
+      "label": "Shoot location",
+      "type": "text"
+    },
+    {
+      "key": "deliverables",
+      "label": "Deliverables",
+      "type": "text"
+    },
+    {
+      "key": "usage",
+      "label": "Usage",
+      "type": "select",
+      "options": [
+        "Web",
+        "Social",
+        "Broadcast",
+        "Internal"
+      ]
+    }
+  ],
+  "pipeline": {
+    "name": "Sales",
+    "stages": [
+      {
+        "name": "New enquiry",
+        "probability": 5,
+        "kind": "open"
+      },
+      {
+        "name": "Brief received",
+        "probability": 25,
+        "kind": "open"
+      },
+      {
+        "name": "Treatment and quote",
+        "probability": 50,
+        "kind": "open"
+      },
+      {
+        "name": "Date held",
+        "probability": 75,
+        "kind": "open"
+      },
+      {
+        "name": "Confirmed",
+        "probability": 100,
+        "kind": "won"
+      },
+      {
+        "name": "Lost",
+        "probability": 0,
+        "kind": "lost"
+      }
+    ]
+  },
+  "scoring": [
+    {
+      "event": "reply_interested",
+      "points": 30,
+      "label": "Interested reply"
+    },
+    {
+      "event": "reply_quotation",
+      "points": 35,
+      "label": "Asked for a quotation"
+    },
+    {
+      "event": "reply_info_request",
+      "points": 20,
+      "label": "Asked a question"
+    },
+    {
+      "event": "form_submitted",
+      "points": 20,
+      "label": "Sent a form"
+    },
+    {
+      "event": "meta_lead",
+      "points": 15,
+      "label": "Meta lead"
+    },
+    {
+      "when": {
+        "field": "phone",
+        "op": "exists"
+      },
+      "points": 5,
+      "label": "Has a phone number"
+    },
+    {
+      "when": {
+        "field": "custom.shoot_date",
+        "op": "exists",
+        "value": ""
+      },
+      "points": 25,
+      "label": "Shoot date known"
+    },
+    {
+      "when": {
+        "field": "custom.deliverables",
+        "op": "exists",
+        "value": ""
+      },
+      "points": 10,
+      "label": "Deliverables known"
+    }
+  ],
+  "qualifyScore": 45,
+  "qualification": "A clear purpose, a date or deadline, known deliverables and a budget suited to the production type.",
+  "conversionGoals": [
+    {
+      "name": "Quotes sent",
+      "kind": "stage",
+      "stage": "Treatment and quote"
+    },
+    {
+      "name": "Shoots confirmed",
+      "kind": "won"
+    }
+  ],
+  "emailTemplates": [
+    {
+      "key": "ack",
+      "name": "Enquiry acknowledgement",
+      "subject": "Your {{contact.custom.production_type|production}} enquiry",
+      "html": "<p>Hi {{contact.first_name|there}},</p><p>Thanks for thinking of us.</p><p>Three answers let me quote quickly: where will people watch it, what should they do afterwards, and is there a fixed date?</p><p>A link to a film you like helps too.</p><p>{{sender.name}}<br>{{business.name}}</p>"
+    },
+    {
+      "key": "intro",
+      "name": "Introduction",
+      "subject": "Film ideas for {{contact.company|your team}}",
+      "html": "<p>Hi {{contact.first_name|there}},</p><p>We are {{business.name}}, a production team. I have an idea for a short film that would suit {{contact.company|your company}}.</p><p>May I send a half-page outline?</p><p>{{sender.name}}<br>{{business.name}}</p>"
+    },
+    {
+      "key": "value",
+      "name": "One shoot, many edits",
+      "subject": "One shoot, many edits",
+      "html": "<p>Hi {{contact.first_name|there}},</p><p>A single planned shoot day can give you a main film and a set of short cuts for social.</p><p>Shall I outline what that could look like for you?</p><p>{{sender.name}}<br>{{business.name}}</p>"
+    },
+    {
+      "key": "nudge",
+      "name": "Follow-up",
+      "subject": "Dates are filling up",
+      "html": "<p>Hi {{contact.first_name|there}},</p><p>I am planning the schedule for next month and wanted to check whether you still need a crew.</p><p>{{sender.name}}<br>{{business.name}}</p>"
+    }
+  ],
+  "campaigns": [
+    {
+      "name": "Introduction sequence",
+      "objective": "Start conversations with new contacts",
+      "steps": [
+        {
+          "template": "intro",
+          "delay_hours": 0
+        },
+        {
+          "template": "value",
+          "delay_hours": 72
+        },
+        {
+          "template": "nudge",
+          "delay_hours": 120
+        }
+      ]
+    }
+  ],
+  "followUp": {
+    "firstResponseHours": 6,
+    "sequenceDays": [
+      0,
+      3,
+      8
+    ]
+  },
+  "forms": [
+    {
+      "name": "Production enquiry",
+      "fields": [
+        "production_type",
+        "shoot_date",
+        "deliverables"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "specVersion": 1,
+      "name": "New enquiry follow-up",
+      "description": "Answers each production enquiry, waits for a reply, follows up once, then hands over to a person.",
+      "settings": {
+        "reentry": "once"
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "type": "trigger.form_submitted",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {}
+        },
+        {
+          "id": "ack",
+          "type": "action.send_email",
+          "position": {
+            "x": 260,
+            "y": 120
+          },
+          "config": {
+            "subject": "Your {{contact.custom.production_type|production}} enquiry",
+            "html": "<p>Hi {{contact.first_name|there}},</p><p>Thanks for thinking of us.</p><p>Three answers let me quote quickly: where will people watch it, what should they do afterwards, and is there a fixed date?</p><p>A link to a film you like helps too.</p><p>{{sender.name}}<br>{{business.name}}</p>",
+            "requireReview": false
+          },
+          "name": "Send acknowledgement"
+        },
+        {
+          "id": "call",
+          "type": "action.create_task",
+          "position": {
+            "x": 260,
+            "y": 300
+          },
+          "config": {
+            "title": "Ask for the brief: {{contact.first_name}} {{contact.last_name}}",
+            "dueInHours": 6
+          }
+        },
+        {
+          "id": "wait",
+          "type": "logic.wait_reply",
+          "position": {
+            "x": 540,
+            "y": 120
+          },
+          "config": {
+            "amount": 2,
+            "unit": "days"
+          }
+        },
+        {
+          "id": "hot",
+          "type": "action.score",
+          "position": {
+            "x": 820,
+            "y": 20
+          },
+          "config": {
+            "mode": "add",
+            "amount": 20
+          }
+        },
+        {
+          "id": "notify",
+          "type": "action.notify",
+          "position": {
+            "x": 1080,
+            "y": 20
+          },
+          "config": {
+            "title": "{{contact.first_name}} replied",
+            "body": "Reply while the conversation is fresh."
+          }
+        },
+        {
+          "id": "hours",
+          "type": "logic.business_hours",
+          "position": {
+            "x": 820,
+            "y": 220
+          },
+          "config": {
+            "days": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "start": "09:00",
+            "end": "18:00",
+            "zone": "contact"
+          }
+        },
+        {
+          "id": "nudge",
+          "type": "action.send_followup",
+          "position": {
+            "x": 1080,
+            "y": 220
+          },
+          "config": {
+            "html": "<p>Hi {{contact.first_name|there}},</p><p>I am planning the schedule for next month and wanted to check whether you still need a crew.</p><p>{{sender.name}}<br>{{business.name}}</p>",
+            "requireReview": false
+          }
+        },
+        {
+          "id": "wait2",
+          "type": "logic.wait_reply",
+          "position": {
+            "x": 1340,
+            "y": 220
+          },
+          "config": {
+            "amount": 3,
+            "unit": "days"
+          }
+        },
+        {
+          "id": "handover",
+          "type": "action.create_task",
+          "position": {
+            "x": 1600,
+            "y": 280
+          },
+          "config": {
+            "title": "Call {{contact.first_name}}, no reply to two emails",
+            "dueInHours": 24
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "start",
+          "target": "ack",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "start",
+          "target": "call",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "ack",
+          "target": "wait",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "wait",
+          "target": "hot",
+          "sourceHandle": "replied"
+        },
+        {
+          "source": "hot",
+          "target": "notify",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "wait",
+          "target": "hours",
+          "sourceHandle": "timeout"
+        },
+        {
+          "source": "hours",
+          "target": "nudge",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "nudge",
+          "target": "wait2",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "wait2",
+          "target": "handover",
+          "sourceHandle": "timeout"
+        }
+      ]
+    },
+    {
+      "specVersion": 1,
+      "name": "Sort replies",
+      "description": "Moves leads and creates tasks according to what they answered.",
+      "settings": {
+        "reentry": "always"
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "type": "trigger.email_reply",
+          "position": {
+            "x": 0,
+            "y": 160
+          },
+          "config": {}
+        },
+        {
+          "id": "sort",
+          "type": "logic.switch",
+          "position": {
+            "x": 260,
+            "y": 160
+          },
+          "config": {
+            "value": "{{trigger.classification}}",
+            "cases": [
+              "interested",
+              "quotation",
+              "info_request",
+              "not_interested"
+            ]
+          }
+        },
+        {
+          "id": "interested",
+          "type": "action.lifecycle",
+          "position": {
+            "x": 560,
+            "y": 0
+          },
+          "config": {
+            "lifecycle": "interested"
+          }
+        },
+        {
+          "id": "stage",
+          "type": "action.move_stage",
+          "position": {
+            "x": 820,
+            "y": 0
+          },
+          "config": {
+            "stageId": "stage:Brief received",
+            "title": "{{contact.company}} {{contact.first_name}}"
+          }
+        },
+        {
+          "id": "quote",
+          "type": "action.create_task",
+          "position": {
+            "x": 560,
+            "y": 130
+          },
+          "config": {
+            "title": "Prepare production quote for {{contact.first_name}} {{contact.last_name}}",
+            "dueInHours": 8
+          }
+        },
+        {
+          "id": "info",
+          "type": "action.create_task",
+          "position": {
+            "x": 560,
+            "y": 260
+          },
+          "config": {
+            "title": "Answer {{contact.first_name}}’s question",
+            "dueInHours": 12
+          }
+        },
+        {
+          "id": "no",
+          "type": "action.lifecycle",
+          "position": {
+            "x": 560,
+            "y": 390
+          },
+          "config": {
+            "lifecycle": "lost"
+          }
+        },
+        {
+          "id": "review",
+          "type": "action.notify",
+          "position": {
+            "x": 560,
+            "y": 520
+          },
+          "config": {
+            "title": "Check the reply from {{contact.first_name}}"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "start",
+          "target": "sort",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "sort",
+          "target": "interested",
+          "sourceHandle": "case:interested"
+        },
+        {
+          "source": "interested",
+          "target": "stage",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "sort",
+          "target": "quote",
+          "sourceHandle": "case:quotation"
+        },
+        {
+          "source": "sort",
+          "target": "info",
+          "sourceHandle": "case:info_request"
+        },
+        {
+          "source": "sort",
+          "target": "no",
+          "sourceHandle": "case:not_interested"
+        },
+        {
+          "source": "sort",
+          "target": "review",
+          "sourceHandle": "default"
+        }
+      ]
+    },
+    {
+      "specVersion": 1,
+      "name": "Quote follow-up",
+      "description": "Follows up the quote before the date is lost.",
+      "settings": {
+        "reentry": "once"
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "type": "trigger.stage_changed",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "config": {
+            "stageId": "stage:Treatment and quote"
+          }
+        },
+        {
+          "id": "now",
+          "type": "action.create_task",
+          "position": {
+            "x": 260,
+            "y": 120
+          },
+          "config": {
+            "title": "Check availability for {{contact.company}}’s date",
+            "dueInHours": 4
+          }
+        },
+        {
+          "id": "wait",
+          "type": "logic.delay",
+          "position": {
+            "x": 520,
+            "y": 120
+          },
+          "config": {
+            "amount": 3,
+            "unit": "days"
+          }
+        },
+        {
+          "id": "mail",
+          "type": "action.send_email",
+          "position": {
+            "x": 780,
+            "y": 120
+          },
+          "config": {
+            "subject": "Shall I hold the date?",
+            "html": "<p>Hi {{contact.first_name|there}},</p><p>Would you like me to hold the crew for your date while you decide?</p><p>If the quote needs to come down, tell me the number and I will suggest what to leave out.</p><p>{{sender.name}}<br>{{business.name}}</p>",
+            "requireReview": true
+          }
+        },
+        {
+          "id": "remind",
+          "type": "action.reminder",
+          "position": {
+            "x": 1040,
+            "y": 120
+          },
+          "config": {
+            "title": "Release or confirm date for {{contact.first_name}}",
+            "inHours": 48
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "start",
+          "target": "now",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "now",
+          "target": "wait",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "wait",
+          "target": "mail",
+          "sourceHandle": "out"
+        },
+        {
+          "source": "mail",
+          "target": "remind",
+          "sourceHandle": "out"
+        }
+      ]
+    }
+  ],
+  "compliance": {
+    "adCategories": [],
+    "contentRules": [],
+    "notes": ""
+  },
+  "ads": {
+    "objective": "OUTCOME_LEADS"
+  }
+}
